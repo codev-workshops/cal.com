@@ -901,6 +901,7 @@ model Booking {
   @@index([uid])
   @@index([status])
   @@index([startTime, endTime, status])
+  @@index([userId, status, startTime, endTime])
   @@index([fromReschedule])
 }
 
@@ -2264,6 +2265,7 @@ model AttributeToUser {
   updatedByDSync   DSyncData? @relation("updatedByDSync", fields: [updatedByDSyncId], references: [directoryId], onDelete: SetNull)
 
   @@unique([memberId, attributeOptionId])
+  @@index([attributeOptionId])
 }
 
 enum AssignmentReasonEnum {
