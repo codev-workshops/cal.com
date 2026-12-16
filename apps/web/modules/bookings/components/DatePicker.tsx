@@ -1,17 +1,16 @@
-import { shallow } from "zustand/shallow";
-
 import type { Dayjs } from "@calcom/dayjs";
 import dayjs from "@calcom/dayjs";
 import { useBookerStoreContext } from "@calcom/features/bookings/Booker/BookerStoreProvider";
 import type { DatePickerClassNames } from "@calcom/features/bookings/Booker/types";
+import type { Slots } from "@calcom/features/bookings/types";
 import { DatePicker as DatePickerComponent } from "@calcom/features/calendars/DatePicker";
 import { useNonEmptyScheduleDays } from "@calcom/features/schedules/lib/use-schedule/useNonEmptyScheduleDays";
 import { weekdayToWeekIndex } from "@calcom/lib/dayjs";
 import { useLocale } from "@calcom/lib/hooks/useLocale";
 import type { User } from "@calcom/prisma/client";
 import type { PeriodData } from "@calcom/types/Event";
-
-import type { Slots } from "@calcom/features/bookings/types";
+import { useCallback, useEffect, useMemo } from "react";
+import { shallow } from "zustand/shallow";
 
 const useMoveToNextMonthOnNoAvailability = ({
   browsingDate,
@@ -24,31 +23,28 @@ const useMoveToNextMonthOnNoAvailability = ({
   isLoading: boolean;
   onMonthChange: (date: Dayjs) => void;
 }) => {
-  if (isLoading) {
-    return {
-      moveToNextMonthOnNoAvailability: () => {
-        /* return noop until ready */
-      },
-    };
-  }
+  useEffect(() => {
+    if (isLoading) {
+      return;
+    }
 
-  const nonEmptyScheduleDaysInBrowsingMonth = nonEmptyScheduleDays.filter((date) =>
-    dayjs(date).isSame(browsingDate, "month")
-  );
-
-  const moveToNextMonthOnNoAvailability = () => {
     const currentMonth = dayjs().startOf("month").format("YYYY-MM");
     const browsingMonth = browsingDate.format("YYYY-MM");
     // Not meeting the criteria to move to next month
     // Has to be currentMonth and it must have all days unbookable
-    if (currentMonth != browsingMonth || nonEmptyScheduleDaysInBrowsingMonth.length) {
+    if (currentMonth !== browsingMonth) {
       return;
     }
+
+    const hasAvailabilityInBrowsingMonth = nonEmptyScheduleDays.some((date) =>
+      dayjs(date).isSame(browsingDate, "month")
+    );
+    if (hasAvailabilityInBrowsingMonth) {
+      return;
+    }
+
     onMonthChange(browsingDate.add(1, "month"));
-  };
-  return {
-    moveToNextMonthOnNoAvailability,
-  };
+  }, [browsingDate, nonEmptyScheduleDays, onMonthChange, isLoading]);
 };
 
 export const DatePicker = ({
@@ -86,22 +82,24 @@ export const DatePicker = ({
     shallow
   );
 
-  const onMonthChange = (date: Dayjs) => {
-    setMonth(date.format("YYYY-MM"));
-    setSelectedDate({ date: date.format("YYYY-MM-DD") });
-    setDayCount(null); // Whenever the month is changed, we nullify getting X days
-  };
+  const onMonthChange = useCallback(
+    (date: Dayjs) => {
+      setMonth(date.format("YYYY-MM"));
+      setSelectedDate({ date: date.format("YYYY-MM-DD") });
+      setDayCount(null); // Whenever the month is changed, we nullify getting X days
+    },
+    [setMonth, setSelectedDate, setDayCount]
+  );
 
   const nonEmptyScheduleDays = useNonEmptyScheduleDays(slots);
-  const browsingDate = month ? dayjs(month) : dayjs().startOf("month");
+  const browsingDate = useMemo(() => (month ? dayjs(month) : dayjs().startOf("month")), [month]);
 
-  const { moveToNextMonthOnNoAvailability } = useMoveToNextMonthOnNoAvailability({
+  useMoveToNextMonthOnNoAvailability({
     browsingDate,
     nonEmptyScheduleDays,
     onMonthChange,
     isLoading: isLoading ?? true,
   });
-  moveToNextMonthOnNoAvailability();
 
   // Determine if this is a compact sidebar view based on layout
   const isCompact = layout !== "month_view" && layout !== "mobile";
