@@ -1,16 +1,12 @@
-import md5 from "md5";
-import { z } from "zod";
-
 import dayjs from "@calcom/dayjs";
 import { makeSqlCondition } from "@calcom/features/data-table/lib/server";
-import { ZColumnFilter } from "@calcom/features/data-table/lib/types";
-import { type ColumnFilter } from "@calcom/features/data-table/lib/types";
+import { type ColumnFilter, ZColumnFilter } from "@calcom/features/data-table/lib/types";
 import {
-  isSingleSelectFilterValue,
-  isMultiSelectFilterValue,
-  isTextFilterValue,
-  isNumberFilterValue,
   isDateRangeFilterValue,
+  isMultiSelectFilterValue,
+  isNumberFilterValue,
+  isSingleSelectFilterValue,
+  isTextFilterValue,
 } from "@calcom/features/data-table/lib/utils";
 import { TeamRepository } from "@calcom/features/ee/teams/repositories/TeamRepository";
 import { extractDateRangeFromColumnFilters } from "@calcom/features/insights/lib/bookingUtils";
@@ -20,12 +16,14 @@ import { PermissionCheckService } from "@calcom/features/pbac/services/permissio
 import type { PrismaClient } from "@calcom/prisma";
 import { Prisma } from "@calcom/prisma/client";
 import { MembershipRole } from "@calcom/prisma/enums";
+import md5 from "md5";
+import { z } from "zod";
 
-import { transformBookingsForCsv, type BookingTimeStatusData } from "./csvDataTransformer";
+import { type BookingTimeStatusData, transformBookingsForCsv } from "./csvDataTransformer";
 
 // Utility function to build user hash map with avatar URL fallback
 export const buildHashMapForUsers = <
-  T extends { avatarUrl: string | null; id: number; username: string | null; [key: string]: unknown }
+  T extends { avatarUrl: string | null; id: number; username: string | null; [key: string]: unknown },
 >(
   usersFromTeam: T[]
 ) => {
@@ -176,12 +174,13 @@ export class InsightsBookingBaseService {
       ORDER BY 1
     `;
 
-    const results = await this.prisma.$queryRaw<
-      Array<{
-        hour: string;
-        count: number;
-      }>
-    >(query);
+    const results =
+      await this.prisma.$queryRaw<
+        Array<{
+          hour: string;
+          count: number;
+        }>
+      >(query);
 
     // Create a map of results by hour for easy lookup
     const resultsMap = new Map(results.map((row) => [Number(row.hour), row.count]));
@@ -522,25 +521,26 @@ export class InsightsBookingBaseService {
       OFFSET ${offset}
     `;
 
-    const csvData = await this.prisma.$queryRaw<
-      Array<{
-        id: number;
-        uid: string | null;
-        title: string;
-        createdAt: Date;
-        timeStatus: string;
-        eventTypeId: number | null;
-        eventLength: number;
-        startTime: Date;
-        endTime: Date;
-        paid: boolean;
-        userEmail: string;
-        userUsername: string;
-        rating: number | null;
-        ratingFeedback: string | null;
-        noShowHost: boolean;
-      }>
-    >(csvDataQuery);
+    const csvData =
+      await this.prisma.$queryRaw<
+        Array<{
+          id: number;
+          uid: string | null;
+          title: string;
+          createdAt: Date;
+          timeStatus: string;
+          eventTypeId: number | null;
+          eventLength: number;
+          startTime: Date;
+          endTime: Date;
+          paid: boolean;
+          userEmail: string;
+          userUsername: string;
+          rating: number | null;
+          ratingFeedback: string | null;
+          noShowHost: boolean;
+        }>
+      >(csvDataQuery);
 
     if (csvData.length === 0) {
       return { data: csvData, total: totalCount };
@@ -643,15 +643,16 @@ export class InsightsBookingBaseService {
     ORDER BY bs."date"
   `;
 
-    const data = await this.prisma.$queryRaw<
-      {
-        date: Date;
-        bookingsCount: number;
-        timeStatus: string;
-        noShowHost: boolean;
-        noShowGuests: number;
-      }[]
-    >(query);
+    const data =
+      await this.prisma.$queryRaw<
+        {
+          date: Date;
+          bookingsCount: number;
+          timeStatus: string;
+          noShowHost: boolean;
+          noShowGuests: number;
+        }[]
+      >(query);
 
     // Initialize aggregate object with zero counts for all date ranges
     const aggregate: {
@@ -753,12 +754,13 @@ export class InsightsBookingBaseService {
       LIMIT 10
     `;
 
-    const bookingsFromSelected = await this.prisma.$queryRaw<
-      Array<{
-        eventTypeId: number;
-        count: number;
-      }>
-    >(query);
+    const bookingsFromSelected =
+      await this.prisma.$queryRaw<
+        Array<{
+          eventTypeId: number;
+          count: number;
+        }>
+      >(query);
 
     const eventTypeIds = bookingsFromSelected.map((booking) => booking.eventTypeId);
 
@@ -859,12 +861,13 @@ export class InsightsBookingBaseService {
       LIMIT 10
     `;
 
-    const bookingsFromTeam = await this.prisma.$queryRaw<
-      Array<{
-        userId: number;
-        count: number;
-      }>
-    >(query);
+    const bookingsFromTeam =
+      await this.prisma.$queryRaw<
+        Array<{
+          userId: number;
+          count: number;
+        }>
+      >(query);
 
     if (bookingsFromTeam.length === 0) {
       return [];
@@ -922,12 +925,13 @@ export class InsightsBookingBaseService {
       LIMIT 10
     `;
 
-    const bookingsFromTeam = await this.prisma.$queryRaw<
-      Array<{
-        userId: number;
-        count: number;
-      }>
-    >(query);
+    const bookingsFromTeam =
+      await this.prisma.$queryRaw<
+        Array<{
+          userId: number;
+          count: number;
+        }>
+      >(query);
 
     if (bookingsFromTeam.length === 0) {
       return [];
@@ -985,13 +989,14 @@ export class InsightsBookingBaseService {
       LIMIT 10
     `;
 
-    const bookingsFromTeam = await this.prisma.$queryRaw<
-      Array<{
-        userId: number | null;
-        rating: number | null;
-        ratingFeedback: string | null;
-      }>
-    >(query);
+    const bookingsFromTeam =
+      await this.prisma.$queryRaw<
+        Array<{
+          userId: number | null;
+          rating: number | null;
+          ratingFeedback: string | null;
+        }>
+      >(query);
 
     if (bookingsFromTeam.length === 0) {
       return [];
@@ -1083,19 +1088,20 @@ export class InsightsBookingBaseService {
       FROM booking_stats bs, guest_stats gs
     `;
 
-    const stats = await this.prisma.$queryRaw<
-      Array<{
-        total_bookings: bigint;
-        completed_bookings: bigint;
-        rescheduled_bookings: bigint;
-        cancelled_bookings: bigint;
-        no_show_host_bookings: bigint;
-        avg_rating: number | null;
-        total_ratings: bigint;
-        ratings_above_3: bigint;
-        no_show_guests: bigint;
-      }>
-    >(query);
+    const stats =
+      await this.prisma.$queryRaw<
+        Array<{
+          total_bookings: bigint;
+          completed_bookings: bigint;
+          rescheduled_bookings: bigint;
+          cancelled_bookings: bigint;
+          no_show_host_bookings: bigint;
+          avg_rating: number | null;
+          total_ratings: bigint;
+          ratings_above_3: bigint;
+          no_show_guests: bigint;
+        }>
+      >(query);
 
     const rawStats = stats[0];
     return rawStats
@@ -1164,15 +1170,16 @@ export class InsightsBookingBaseService {
       LIMIT 10
     `;
 
-    const recentNoShowBookings = await this.prisma.$queryRaw<
-      Array<{
-        bookingId: number;
-        startTime: Date;
-        eventTypeName: string;
-        guestName: string;
-        guestEmail: string;
-      }>
-    >(query);
+    const recentNoShowBookings =
+      await this.prisma.$queryRaw<
+        Array<{
+          bookingId: number;
+          startTime: Date;
+          eventTypeName: string;
+          guestName: string;
+          guestEmail: string;
+        }>
+      >(query);
 
     return recentNoShowBookings;
   }
@@ -1212,12 +1219,13 @@ export class InsightsBookingBaseService {
       ORDER BY 1
     `;
 
-    const data = await this.prisma.$queryRaw<
-      {
-        date: Date;
-        count: number;
-      }[]
-    >(query);
+    const data =
+      await this.prisma.$queryRaw<
+        {
+          date: Date;
+          count: number;
+        }[]
+      >(query);
 
     // Initialize aggregate object with zero counts for all date ranges
     const aggregate: { [date: string]: number } = {};
@@ -1270,13 +1278,14 @@ export class InsightsBookingBaseService {
       ORDER BY 1
     `;
 
-    const data = await this.prisma.$queryRaw<
-      {
-        date: Date;
-        ratings_above_3: number;
-        total_ratings: number;
-      }[]
-    >(query);
+    const data =
+      await this.prisma.$queryRaw<
+        {
+          date: Date;
+          ratings_above_3: number;
+          total_ratings: number;
+        }[]
+      >(query);
 
     // Initialize aggregate object with zero counts for all date ranges
     const aggregate: { [date: string]: { ratingsAbove3: number; totalRatings: number } } = {};
@@ -1315,6 +1324,218 @@ export class InsightsBookingBaseService {
     });
 
     return result;
+  }
+
+  async getNoShowRateOverTimeStats({ timeZone, dateRanges }: { timeZone: string; dateRanges: DateRange[] }) {
+    if (!dateRanges.length) {
+      return [];
+    }
+
+    const baseConditions = await this.getBaseConditions();
+
+    const query = Prisma.sql`
+      WITH filtered_bookings AS (
+        SELECT
+          "id",
+          DATE("startTime" AT TIME ZONE 'UTC' AT TIME ZONE ${timeZone}) as "date",
+          COALESCE("noShowHost", false) as "noShowHost"
+        FROM "BookingTimeStatusDenormalized"
+        WHERE ${baseConditions}
+          AND "status" = 'accepted'
+      ),
+      booking_no_shows AS (
+        SELECT
+          fb."date",
+          fb."noShowHost",
+          EXISTS (
+            SELECT 1
+            FROM "Attendee" a
+            WHERE a."bookingId" = fb."id"
+              AND a."noShow" = true
+          ) as "hasGuestNoShow"
+        FROM filtered_bookings fb
+      )
+      SELECT
+        "date",
+        COUNT(*)::int as "totalBookings",
+        COUNT(*) FILTER (WHERE "noShowHost" = true)::int as "hostNoShows",
+        COUNT(*) FILTER (WHERE "hasGuestNoShow" = true)::int as "guestNoShows",
+        COUNT(*) FILTER (WHERE "noShowHost" = true OR "hasGuestNoShow" = true)::int as "combinedNoShows"
+      FROM booking_no_shows
+      GROUP BY 1
+      ORDER BY 1
+    `;
+
+    const data =
+      await this.prisma.$queryRaw<
+        Array<{
+          date: Date;
+          totalBookings: number;
+          hostNoShows: number;
+          guestNoShows: number;
+          combinedNoShows: number;
+        }>
+      >(query);
+
+    const aggregate: Record<
+      string,
+      {
+        totalBookings: number;
+        hostNoShows: number;
+        guestNoShows: number;
+        combinedNoShows: number;
+      }
+    > = {};
+
+    dateRanges.forEach(({ formattedDate }) => {
+      aggregate[formattedDate] = {
+        totalBookings: 0,
+        hostNoShows: 0,
+        guestNoShows: 0,
+        combinedNoShows: 0,
+      };
+    });
+
+    data.forEach(({ date, totalBookings, hostNoShows, guestNoShows, combinedNoShows }) => {
+      const dateRange = dateRanges.find((range) => {
+        const bookingDate = new Date(date);
+        const rangeStart = new Date(range.startDate);
+        const rangeEnd = new Date(range.endDate);
+        return bookingDate >= rangeStart && bookingDate <= rangeEnd;
+      });
+
+      if (!dateRange) return;
+
+      const bucket = aggregate[dateRange.formattedDate];
+      bucket.totalBookings += Number(totalBookings);
+      bucket.hostNoShows += Number(hostNoShows);
+      bucket.guestNoShows += Number(guestNoShows);
+      bucket.combinedNoShows += Number(combinedNoShows);
+    });
+
+    return dateRanges.map(({ formattedDate, formattedDateFull }) => {
+      const bucket = aggregate[formattedDate];
+      const toRate = (numerator: number) =>
+        bucket.totalBookings > 0 ? Number(((numerator / bucket.totalBookings) * 100).toFixed(1)) : 0;
+
+      return {
+        formattedDateFull,
+        Month: formattedDate,
+        totalBookings: bucket.totalBookings,
+        hostNoShows: bucket.hostNoShows,
+        guestNoShows: bucket.guestNoShows,
+        combinedNoShows: bucket.combinedNoShows,
+        hostNoShowRate: toRate(bucket.hostNoShows),
+        guestNoShowRate: toRate(bucket.guestNoShows),
+        combinedNoShowRate: toRate(bucket.combinedNoShows),
+      };
+    });
+  }
+
+  async getBookingLeadTimeStats({ timeZone, dateRanges }: { timeZone: string; dateRanges: DateRange[] }) {
+    if (!dateRanges.length) {
+      return [];
+    }
+
+    const baseConditions = await this.getBaseConditions();
+
+    const query = Prisma.sql`
+      SELECT
+        DATE("createdAt" AT TIME ZONE 'UTC' AT TIME ZONE ${timeZone}) as "date",
+        COUNT(*)::int as "count",
+        COALESCE(SUM(EXTRACT(EPOCH FROM ("startTime" - "createdAt")) / 3600.0), 0)::float as "totalLeadTimeHours"
+      FROM "BookingTimeStatusDenormalized"
+      WHERE ${baseConditions}
+        AND "status" = 'accepted'
+        AND "startTime" >= "createdAt"
+      GROUP BY 1
+      ORDER BY 1
+    `;
+
+    const data =
+      await this.prisma.$queryRaw<
+        Array<{
+          date: Date;
+          count: number;
+          totalLeadTimeHours: number;
+        }>
+      >(query);
+
+    const aggregate: Record<string, { count: number; totalLeadTimeHours: number }> = {};
+
+    dateRanges.forEach(({ formattedDate }) => {
+      aggregate[formattedDate] = { count: 0, totalLeadTimeHours: 0 };
+    });
+
+    data.forEach(({ date, count, totalLeadTimeHours }) => {
+      const dateRange = dateRanges.find((range) => {
+        const bookingDate = new Date(date);
+        const rangeStart = new Date(range.startDate);
+        const rangeEnd = new Date(range.endDate);
+        return bookingDate >= rangeStart && bookingDate <= rangeEnd;
+      });
+
+      if (!dateRange) return;
+
+      const bucket = aggregate[dateRange.formattedDate];
+      bucket.count += Number(count);
+      bucket.totalLeadTimeHours += Number(totalLeadTimeHours);
+    });
+
+    return dateRanges.map(({ formattedDate, formattedDateFull }) => {
+      const bucket = aggregate[formattedDate];
+      const averageLeadTimeHours =
+        bucket.count > 0 ? Number((bucket.totalLeadTimeHours / bucket.count).toFixed(1)) : 0;
+
+      return {
+        formattedDateFull,
+        Month: formattedDate,
+        averageLeadTimeHours,
+        count: bucket.count,
+      };
+    });
+  }
+
+  async getPopularTimeSlotsStats({ timeZone }: { timeZone: string }) {
+    const baseConditions = await this.getBaseConditions();
+
+    const query = Prisma.sql`
+      SELECT
+        EXTRACT(DOW FROM ("startTime" AT TIME ZONE 'UTC' AT TIME ZONE ${timeZone}))::int as "dayOfWeek",
+        EXTRACT(HOUR FROM ("startTime" AT TIME ZONE 'UTC' AT TIME ZONE ${timeZone}))::int as "hour",
+        COUNT(*)::int as "count"
+      FROM "BookingTimeStatusDenormalized"
+      WHERE ${baseConditions}
+        AND "status" = 'accepted'
+      GROUP BY 1, 2
+      ORDER BY 1, 2
+    `;
+
+    const results =
+      await this.prisma.$queryRaw<
+        Array<{
+          dayOfWeek: number;
+          hour: number;
+          count: number;
+        }>
+      >(query);
+
+    const resultsMap = new Map(
+      results.map((row) => [`${Number(row.dayOfWeek)}-${Number(row.hour)}`, Number(row.count)])
+    );
+
+    const matrix: Array<{ dayOfWeek: number; hour: number; count: number }> = [];
+    for (let dayOfWeek = 0; dayOfWeek < 7; dayOfWeek++) {
+      for (let hour = 0; hour < 24; hour++) {
+        matrix.push({
+          dayOfWeek,
+          hour,
+          count: resultsMap.get(`${dayOfWeek}-${hour}`) ?? 0,
+        });
+      }
+    }
+
+    return matrix;
   }
 
   private async isOwnerOrAdmin(userId: number, targetId: number): Promise<boolean> {

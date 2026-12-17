@@ -1,45 +1,43 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import { useState, useCallback } from "react";
-
-import {
-  DataTableProvider,
-  ColumnFilterType,
-  type FilterableColumn,
-} from "@calcom/features/data-table";
-import { DataTableFilters, DateRangeFilter } from "~/data-table/components";
-import type { FilterType } from "@calcom/types/data-table";
+import { ColumnFilterType, DataTableProvider, type FilterableColumn } from "@calcom/features/data-table";
 import { useDataTable } from "@calcom/features/data-table/hooks/useDataTable";
 import { useSegments } from "@calcom/features/data-table/hooks/useSegments";
+import { useLocale } from "@calcom/lib/hooks/useLocale";
+import type { FilterType } from "@calcom/types/data-table";
+import { ButtonGroup } from "@calcom/ui/components/buttonGroup";
 import {
   AverageEventDurationChart,
   BookingKPICards,
+  BookingLeadTimeChart,
   BookingsByHourChart,
   CSATOverTimeChart,
   EventTrendsChart,
   HighestNoShowHostTable,
   HighestRatedMembersTable,
   LeastBookedTeamMembersTable,
+  LeastCompletedTeamMembersTable,
   LowestRatedMembersTable,
   MostBookedTeamMembersTable,
   MostCancelledBookingsTables,
   MostCompletedTeamMembersTable,
-  LeastCompletedTeamMembersTable,
   NoShowHostsOverTimeChart,
+  NoShowRateOverTimeChart,
   PopularEventsTable,
-  RecentNoShowGuestsChart,
+  PopularTimeSlotsHeatmap,
   RecentFeedbackTable,
+  RecentNoShowGuestsChart,
   TimezoneBadge,
 } from "@calcom/web/modules/insights/components/booking";
-import { InsightsOrgTeamsProvider } from "../components/context/InsightsOrgTeamsProvider";
-import { DateTargetSelector, type DateTarget } from "../components/filters/DateTargetSelector";
-import { Download } from "../components/filters/Download/Download";
-import { OrgTeamsFilter } from "../components/filters/OrgTeamsFilter";
 import { useInsightsBookings } from "@calcom/web/modules/insights/hooks/useInsightsBookings";
 import { useInsightsOrgTeams } from "@calcom/web/modules/insights/hooks/useInsightsOrgTeams";
-import { useLocale } from "@calcom/lib/hooks/useLocale";
-import { ButtonGroup } from "@calcom/ui/components/buttonGroup";
+import { usePathname } from "next/navigation";
+import { useCallback, useState } from "react";
+import { DataTableFilters, DateRangeFilter } from "~/data-table/components";
+import { InsightsOrgTeamsProvider } from "../components/context/InsightsOrgTeamsProvider";
+import { type DateTarget, DateTargetSelector } from "../components/filters/DateTargetSelector";
+import { Download } from "../components/filters/Download/Download";
+import { OrgTeamsFilter } from "../components/filters/OrgTeamsFilter";
 
 export default function InsightsPage({ timeZone }: { timeZone: string }) {
   const pathname = usePathname();
@@ -109,6 +107,13 @@ function InsightsPageContent() {
           <NoShowHostsOverTimeChart />
           <CSATOverTimeChart />
         </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <NoShowRateOverTimeChart />
+          <BookingLeadTimeChart />
+        </div>
+
+        <PopularTimeSlotsHeatmap />
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4">
           <div className="sm:col-span-2">
