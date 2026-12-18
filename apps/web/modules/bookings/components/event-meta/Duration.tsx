@@ -71,7 +71,7 @@ export const EventDuration = ({
   useEffect(() => {
     // Only store event duration in url if event has multiple durations.
     if (!selectedDuration && (event.metadata?.multipleDuration || isDynamicEvent))
-      setSelectedDuration(event.length);
+      setSelectedDuration(event.length, false);
   }, [selectedDuration, setSelectedDuration, event.metadata?.multipleDuration, event.length, isDynamicEvent]);
 
   useEffect(() => {

@@ -379,6 +379,10 @@ export default function Success(props: PageProps) {
   };
 
   const isRecurringBooking = props.recurringBookings;
+  const formerDuration =
+    previousBooking?.startTime && previousBooking?.endTime
+      ? dayjs(previousBooking.endTime).diff(dayjs(previousBooking.startTime), "minutes")
+      : undefined;
   const needsConfirmationAndReschedulable = needsConfirmation && isReschedulable;
   const isNotAttendingSeatedEvent = isCancelled && seatReferenceUid;
   const isEventCancelled = isCancelled && !seatReferenceUid;
@@ -602,7 +606,7 @@ export default function Success(props: PageProps) {
                             <p className="line-through">
                               <RecurringBookings
                                 eventType={eventType}
-                                duration={calculatedDuration}
+                                duration={formerDuration ?? calculatedDuration}
                                 recurringBookings={props.recurringBookings}
                                 allRemainingBookings={allRemainingBookings}
                                 date={dayjs(formerTime)}

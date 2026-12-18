@@ -480,6 +480,8 @@ export class BookingRepository {
       select: {
         rescheduledBy: true,
         uid: true,
+        startTime: true,
+        endTime: true,
       },
     });
   }
