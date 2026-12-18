@@ -144,7 +144,7 @@ export type BookerStore = {
    * Selected event duration in minutes.
    */
   selectedDuration: number | null;
-  setSelectedDuration: (duration: number | null) => void;
+  setSelectedDuration: (duration: number | null, updateUrlParam?: boolean) => void;
   /**
    * Selected timeslot user has chosen. This is a date string
    * containing both the date + time.
@@ -408,9 +408,22 @@ export const createBookerStore = () =>
         defaultPhoneCountry,
       });
 
-      if (durationConfig?.includes(Number(getQueryParam("duration")))) {
+      const durationQueryParam = Number(getQueryParam("duration"));
+      const rescheduledBookingDuration =
+        rescheduleUid && bookingData?.startTime && bookingData?.endTime
+          ? dayjs(bookingData.endTime).diff(dayjs(bookingData.startTime), "minute")
+          : null;
+
+      if (durationConfig?.includes(durationQueryParam)) {
         set({
-          selectedDuration: Number(getQueryParam("duration")),
+          selectedDuration: durationQueryParam,
+        });
+      } else if (
+        rescheduledBookingDuration !== null &&
+        durationConfig?.includes(rescheduledBookingDuration)
+      ) {
+        set({
+          selectedDuration: rescheduledBookingDuration,
         });
       } else {
         removeQueryParam("duration");
@@ -446,9 +459,9 @@ export const createBookerStore = () =>
     },
     durationConfig: null,
     selectedDuration: null,
-    setSelectedDuration: (selectedDuration: number | null) => {
+    setSelectedDuration: (selectedDuration: number | null, updateUrlParam = true) => {
       set({ selectedDuration });
-      if (!get().isPlatform || get().allowUpdatingUrlParams) {
+      if (updateUrlParam && (!get().isPlatform || get().allowUpdatingUrlParams)) {
         updateQueryParam("duration", selectedDuration ?? "");
       }
     },

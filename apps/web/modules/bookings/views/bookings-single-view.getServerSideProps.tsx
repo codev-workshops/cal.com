@@ -90,13 +90,22 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
   let previousBooking: {
     rescheduledBy: string | null;
     uid: string;
+    startTime: string;
+    endTime: string;
   } | null = null;
 
   if (bookingInfo.fromReschedule) {
     const bookingRepo = new BookingRepository(prisma);
-    previousBooking = await bookingRepo.findReschedulerByUid({
+    const reschedulerBooking = await bookingRepo.findReschedulerByUid({
       uid: bookingInfo.fromReschedule,
     });
+    previousBooking = reschedulerBooking
+      ? {
+          ...reschedulerBooking,
+          startTime: reschedulerBooking.startTime.toISOString(),
+          endTime: reschedulerBooking.endTime.toISOString(),
+        }
+      : null;
   }
 
   const eventTypeRaw = !bookingInfoRaw.eventTypeId
